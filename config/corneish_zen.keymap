@@ -47,6 +47,12 @@
 };
 
 / {
+    chosen {
+        zmk,physical-layout = &foostan_corne_5col_layout;
+    };
+};
+
+/ {
     macros {
         // shifted characters based on UK ISO layout
         SHIFTED(excl,       N1)
@@ -122,10 +128,6 @@
             tapping-term-ms = <200>;
             bindings = <&kp LSFT>, <&caps_word>;
         };
-    };
-
-    chosen {
-        zmk,matrix_transform = &five_column_transform;
     };
 
     keymap {
