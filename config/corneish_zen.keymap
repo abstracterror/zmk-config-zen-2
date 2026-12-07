@@ -65,6 +65,76 @@
 #define VOW_RIGHT_QUOT  0x1045D 0x203A   // 𐑝 / ›
 #define BIB_EM_DASH     0x1045A 0x2014   // 𐑚 / —
 
+/{
+    macros {
+        tog_on: toggle_layer_on {
+            compatible = "zmk,behavior-toggle-layer";
+            #binding-cells = <1>;
+            toggle-mode = "on";
+        };
+        tog_off: toggle_layer_off {
+            compatible = "zmk,behavior-toggle-layer";
+            #binding-cells = <1>;
+            toggle-mode = "off";
+        };
+        lowered_mod: lowered_mod {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            bindings
+                = <&macro_param_1to1>
+                , <&macro_press &kp MACRO_PLACEHOLDER>
+                , <&macro_tap &tog_off SHV>
+                , <&macro_pause_for_release>
+                , <&macro_tap &tog_on SHV>
+                , <&macro_param_1to1>
+                , <&macro_release &kp MACRO_PLACEHOLDER>
+                ;
+        };
+    };
+};
+
+#define LAYER_TAP_UC(name, ...) /{\
+    macros {\
+        ZMK_MACRO(m_##name, bindings = <&uc __VA_ARGS__>;)\
+    };\
+    behaviors {\
+        name: name {\
+            compatible = "zmk,behavior-hold-tap";\
+            #binding-cells = <2>;\
+            flavor = "tap-preferred";\
+            tapping-term-ms = <200>;\
+            bindings = <&mo>, <&m_##name>;\
+        };\
+    };\
+};
+
+#define MOD_TAP_UC(name, ...) /{\
+    macros {\
+        ZMK_MACRO(m_##name, bindings = <&uc __VA_ARGS__>;)\
+    };\
+    behaviors {\
+        name: name {\
+            compatible = "zmk,behavior-hold-tap";\
+            #binding-cells = <2>;\
+            flavor = "tap-preferred";\
+            tapping-term-ms = <200>;\
+            bindings = <&lowered_mod>, <&m_##name>;\
+        };\
+    };\
+};
+
+LAYER_TAP_UC(lt_eat, EAT_ARE)
+LAYER_TAP_UC(lt_mime, MIME_YEW)
+LAYER_TAP_UC(lt_tot, TOT_CHURCH)
+MOD_TAP_UC(mt_on, ON_AWE)
+MOD_TAP_UC(mt_ash, ASH_AH)
+MOD_TAP_UC(mt_ado, ADO)
+MOD_TAP_UC(mt_if, IF_OOZE)
+MOD_TAP_UC(mt_roar, ROAR)
+MOD_TAP_UC(mt_so, SO_SURE)
+MOD_TAP_UC(mt_nun, NUN_HUNG)
+MOD_TAP_UC(mt_woe, WOE_YEA)
+
 &mt {
     flavor = "tap-preferred";
     tapping-term-ms = <200>;
@@ -205,7 +275,7 @@
                 &kp Q         &kp W         &lt FUN F     &lt NUM P     &kp B
                 &kp J         &lt SYM L     &kp U         &kp Y         &kp F12
                 &mt LCTL A    &mt LSHFT R   &mt LALT S    &mt LGUI T    &kp G
-                &kp M         &mt RGUI N    &mt RALT E    &mt RSFT I    &mt RCTL O
+                &kp M         &mt RGUI N    &mt RALT E    &mt RSHFT I   &mt RCTL O
                 &lt BLT Z     &kp X         &kp C         &kp D         &kp V
                 &kp K         &kp H         &kp CMMA      &kp DOT       &kp FSLH
                                             &none         &kp MEH       &mt LSHFT TAB
@@ -217,27 +287,27 @@
             bindings = <
                 &uc AGE_OUT
                 &uc EGG_OR
-                &uc EAT_ARE
-                &uc MIME_YEW
+                &lt_eat FUN 0
+                &lt_mime NUM 0
                 &uc KICK_GAG
 
                 &uc PEEP_RING_POINT
-                &uc TOT_CHURCH
+                &lt_tot SYM 0
                 &uc DEAD_JUDGE
                 &uc FEE_EN_DASH
                 &trans
 
-                &uc ON_AWE
-                &uc ASH_AH
-                &uc ADO
-                &uc IF_OOZE
+                &mt_on LCTL 0
+                &mt_ash LSHFT 0
+                &mt_ado LALT 0
+                &mt_if LGUI 0
                 &uc UP_WOOL
 
                 &uc LOLL_MIDDLE_DOT
-                &uc ROAR
-                &uc SO_SURE
-                &uc NUN_HUNG
-                &uc WOE_YEA
+                &mt_roar RGUI 0
+                &mt_so RALT 0
+                &mt_nun RSHFT 0
+                &mt_woe RCTL 0
 
                 &uc ICE_OIL
                 &uc OAK
