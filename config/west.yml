@@ -4,6 +4,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: urob
       url-base: https://github.com/urob
+    - name: abstracterror
+      url-base: https://github.com/abstracterror
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -13,5 +15,9 @@ manifest:
     - name: zmk-unicode
       remote: urob
       revision: main
+    - name: zmk-behavior-lowered-hold
+      remote: abstracterror
+      revision: main
+
   self:
     path: config
