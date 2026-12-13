@@ -59,7 +59,7 @@
 #define NUN_HUNG        0x1046F 0x10459  // 𐑯 / 𐑙
 #define WOE_YEA         0x10462 0x10458  // 𐑢 / 𐑘
 #define ICE_OIL         0x10472 0x10476  // 𐑲 / 𐑶
-#define OAK             0x10474 0        // 𐑴
+#define OAK_VAR_SEL_1   0x10474 0xFE00   // 𐑴 / VARIATION SELECTOR 1
 #define THEY_THIGH      0x1045E 0x10454  // 𐑞 / 𐑔
 #define ZOO_MEASURE     0x1045F 0x10460  // 𐑟 / 𐑠
 #define HA_HA_LEFT_QUOT 0x10463 0x2039   // 𐑣 / ‹
@@ -287,7 +287,7 @@ MOD_TAP_UC(mt_woe, WOE_YEA)
                 &mt_woe RCTL 0
 
                 &uc ICE_OIL
-                &uc OAK
+                &uc OAK_VAR_SEL_1
                 &uc THEY_THIGH
                 &uc ZOO_MEASURE
                 &uc HA_HA_LEFT_QUOT
