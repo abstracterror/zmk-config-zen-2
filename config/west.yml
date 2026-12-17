@@ -2,8 +2,6 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
-    - name: urob
-      url-base: https://github.com/urob
     - name: abstracterror
       url-base: https://github.com/abstracterror
   projects:
@@ -13,8 +11,8 @@ manifest:
       # revision: main # To use the latest (frequently breaking) changes. Must also edit the .github/workflows/build.yml to match
       import: app/west.yml
     - name: zmk-unicode
-      remote: urob
-      revision: main
+      remote: abstracterror
+      revision: shaw-jafl
     - name: zmk-behavior-lowered-hold
       remote: abstracterror
       revision: main
