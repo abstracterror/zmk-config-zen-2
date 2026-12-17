@@ -38,40 +38,14 @@
 #define PASTE   LG(V)
 #define CLIPB   LS(LG(V))
 
-// 𐑖𐑱𐑝𐑾𐑯
-#define AGE_OUT         0x10471 0x1046C  // 𐑱 / 𐑬
-#define EGG_OR          0x10467 0x10479  // 𐑧 / 𐑹
-#define EAT_ARE         0x10470 0x10478  // 𐑰 / 𐑸
-#define MIME_YEW        0x10465 0x1047F  // 𐑥 / 𐑿
-#define KICK_GAG        0x10452 0x1045C  // 𐑒 / 𐑜
-#define PEEP_RING_POINT 0x10450 0x2E30   // 𐑐 / ⸰
-#define TOT_CHURCH      0x10451 0x10457  // 𐑑 / 𐑗
-#define DEAD_JUDGE      0x1045B 0x10461  // 𐑛 / 𐑡
-#define FEE_EN_DASH     0x10453 0x2013   // 𐑓 / –
-#define ON_AWE          0x1046A 0x10477  // 𐑪 / 𐑷
-#define ASH_AH          0x10468 0x1046D  // 𐑨 / 𐑭
-#define ADO             0x10469 0        // 𐑩
-#define IF_OOZE         0x10466 0x10475  // 𐑦 / 𐑵
-#define UP_WOOL         0x10473 0x1046B  // 𐑳 / 𐑫
-#define LOLL_MIDDLE_DOT 0x10464 0xB7     // 𐑤 / ·
-#define ROAR            0x1046E 0        // 𐑮
-#define SO_SURE         0x10455 0x10456  // 𐑕 / 𐑖
-#define NUN_HUNG        0x1046F 0x10459  // 𐑯 / 𐑙
-#define WOE_YEA         0x10462 0x10458  // 𐑢 / 𐑘
-#define ICE_OIL         0x10472 0x10476  // 𐑲 / 𐑶
-#define OAK_VAR_SEL_1   0x10474 0xFE00   // 𐑴 / VARIATION SELECTOR 1
-#define THEY_THIGH      0x1045E 0x10454  // 𐑞 / 𐑔
-#define ZOO_MEASURE     0x1045F 0x10460  // 𐑟 / 𐑠
-#define HA_HA_LEFT_QUOT 0x10463 0x2039   // 𐑣 / ‹
-#define VOW_RIGHT_QUOT  0x1045D 0x203A   // 𐑝 / ›
-#define BIB_EM_DASH     0x1045A 0x2014   // 𐑚 / —
 
-#define LAYER_TAP_UC(name, ...) /{\
+// Layer taps with &uc for the tap.
+#define DEFINE_LAYER_TAP(name, codepoint, shifted_codepoint) /{\
     macros {\
-        ZMK_MACRO(m_##name, bindings = <&uc __VA_ARGS__>;)\
+        ZMK_MACRO(m_##name, bindings = <&uc codepoint shifted_codepoint>;)\
     };\
     behaviors {\
-        name: name {\
+        lt_##name: lt_##name {\
             compatible = "zmk,behavior-hold-tap";\
             #binding-cells = <2>;\
             flavor = "tap-preferred";\
@@ -81,12 +55,16 @@
     };\
 };
 
-#define MOD_TAP_UC(name, ...) /{\
+#define UL(layer, name) &lt_##name layer 0
+
+
+// Mod taps with &uc for the tap and &lh for the hold (also deactivates a layer)
+#define DEFINE_MOD_TAP(name, codepoint, shifted_codepoint) /{\
     macros {\
-        ZMK_MACRO(m_##name, bindings = <&uc __VA_ARGS__>;)\
+        ZMK_MACRO(m_##name, bindings = <&uc codepoint shifted_codepoint>;)\
     };\
     behaviors {\
-        name: name {\
+        mt_##name: mt_##name {\
             compatible = "zmk,behavior-hold-tap";\
             #binding-cells = <2>;\
             flavor = "tap-preferred";\
@@ -96,21 +74,85 @@
     };\
 };
 
-&lh {
-    layer = <SHV>;
+&lh { layer = <SHV>; }; // Specifies the layer that is deactivated during the hold
+
+#define UM(modifier, name) &mt_##name modifier 0
+
+
+// Convenience macro for defining a combo.
+#define DEFINE_COMBO(name, positions_, behavior) /{\
+    combos {\
+        compatible = "zmk,combos";\
+        combo_##name {\
+            timeout-ms = <60>;\
+            key-positions = positions_;\
+            bindings = <behavior>;\
+        };\
+    };\
 };
 
-LAYER_TAP_UC(lt_eat, EAT_ARE)
-LAYER_TAP_UC(lt_mime, MIME_YEW)
-LAYER_TAP_UC(lt_tot, TOT_CHURCH)
-MOD_TAP_UC(mt_on, ON_AWE)
-MOD_TAP_UC(mt_ash, ASH_AH)
-MOD_TAP_UC(mt_ado, ADO)
-MOD_TAP_UC(mt_if, IF_OOZE)
-MOD_TAP_UC(mt_roar, ROAR)
-MOD_TAP_UC(mt_so, SO_SURE)
-MOD_TAP_UC(mt_nun, NUN_HUNG)
-MOD_TAP_UC(mt_woe, WOE_YEA)
+#define DEFINE_KP_COMBO(name, positions_) DEFINE_COMBO(name, positions_, &kp name)
+
+
+// Convenience macro to make readable layer bindings less wide.
+#define LAYER_BINDINGS( \
+    L00, L01, L02, L03, L04, \
+    L10, L11, L12, L13, L14, \
+    L20, L21, L22, L23, L24, \
+              L30, L31, L32, \
+    R05, R06, R07, R08, R09, \
+    R15, R16, R17, R18, R19, \
+    R25, R26, R27, R28, R29, \
+              R33, R34, R35 \
+) <L00 L01 L02 L03 L04 R05 R06 R07 R08 R09 \
+   L10 L11 L12 L13 L14 R15 R16 R17 R18 R19 \
+   L20 L21 L22 L23 L24 R25 R26 R27 R28 R29 \
+           L30 L31 L32 R33 R34 R35>
+
+
+// 𐑖𐑱𐑝𐑾𐑯 𐑒𐑴𐑛 𐑐𐑶𐑯𐑑𐑕, 𐑼𐑱𐑯𐑡𐑛 𐑓 𐑿𐑕 𐑦𐑯 𐑞 ·𐑖𐑷 ⸰𐑡𐑩𐑓𐑤 𐑤𐑱𐑬𐑑.
+#define AGE            0x10471  0x1046C     // 𐑱 / 𐑬
+#define EGG            0x10467  0x10479     // 𐑧 / 𐑹
+DEFINE_LAYER_TAP(EAT,  0x10470, 0x10478)    // 𐑰 / 𐑸
+DEFINE_LAYER_TAP(MIME, 0x10465, 0x1047F)    // 𐑥 / 𐑿
+#define KICK           0x10452  0x1045C     // 𐑒 / 𐑜
+#define PEEP           0x10450  0x2E30      // 𐑐 / ⸰
+DEFINE_LAYER_TAP(TOT,  0x10451, 0x10457)    // 𐑑 / 𐑗
+#define DEAD           0x1045B  0x10461     // 𐑛 / 𐑡
+#define FEE            0x10453  0x2013      // 𐑓 / –
+DEFINE_MOD_TAP(ON,     0x1046A, 0x10477)    // 𐑪 / 𐑷
+DEFINE_MOD_TAP(ASH,    0x10468, 0x1046D)    // 𐑨 / 𐑭
+DEFINE_MOD_TAP(ADO,    0x10469, 0)          // 𐑩
+DEFINE_MOD_TAP(IF,     0x10466, 0x10475)    // 𐑦 / 𐑵
+#define UP_            0x10473  0x1046B     // 𐑳 / 𐑫
+#define LOLL           0x10464  0xB7        // 𐑤 / ·
+DEFINE_MOD_TAP(ROAR,   0x1046E, 0)          // 𐑮
+DEFINE_MOD_TAP(SO,     0x10455, 0x10456)    // 𐑕 / 𐑖
+DEFINE_MOD_TAP(NUN,    0x1046F, 0x10459)    // 𐑯 / 𐑙
+DEFINE_MOD_TAP(WOE,    0x10462, 0x10458)    // 𐑢 / 𐑘
+#define ICE            0x10472  0x10476     // 𐑲 / 𐑶
+#define OAK            0x10474  0xFE00      // 𐑴 / VARIATION SELECTOR 1
+#define THEY           0x1045E  0x10454     // 𐑞 / 𐑔
+#define ZOO            0x1045F  0x10460     // 𐑟 / 𐑠
+#define HA_HA          0x10463  0x2039      // 𐑣 / ‹
+#define VOW            0x1045D  0x203A      // 𐑝 / ›
+#define BIB            0x1045A  0x2014      // 𐑚 / —
+
+// Combos
+DEFINE_COMBO(Q,     <11 12>, &kp Q)
+DEFINE_COMBO(V,     <12 13>, &kp V)
+DEFINE_COMBO(K,     <16 17>, &kp K)
+DEFINE_COMBO(SEMI,  <17 18>, &kp SEMICOLON)
+DEFINE_COMBO(LBKT,  <1 11>,  &kp LEFT_BRACKET)
+DEFINE_COMBO(LBRC,  <2 12>,  &kp LEFT_BRACE)
+DEFINE_COMBO(LPRN,  <3 13>,  &kp LEFT_PARENTHESIS)
+DEFINE_COMBO(RPRN,  <6 16>,  &kp RIGHT_PARENTHESIS)
+DEFINE_COMBO(RBRC,  <7 17>,  &kp RIGHT_BRACE)
+DEFINE_COMBO(RBKT,  <8 18>,  &kp RIGHT_BRACKET)
+DEFINE_COMBO(LCAPS, <1 3>,   &kp CAPSLOCK)
+DEFINE_COMBO(LCAPW, <11 13>, &caps_word)
+DEFINE_COMBO(RCAPS, <6 8>,   &kp CAPSLOCK)
+DEFINE_COMBO(RCAPW, <16 18>, &caps_word)
 
 &mt {
     flavor = "tap-preferred";
@@ -155,222 +197,120 @@ MOD_TAP_UC(mt_woe, WOE_YEA)
         };
     };
 
-    combos {
-        compatible = "zmk,combos";
-
-        combo_q {
-            timeout-ms = <60>;
-            key-positions = <11 12>;
-            bindings = <&kp Q>;
-        };
-
-        combo_v {
-            timeout-ms = <60>;
-            key-positions = <12 13>;
-            bindings = <&kp V>;
-        };
-
-        combo_k {
-            timeout-ms = <60>;
-            key-positions = <16 17>;
-            bindings = <&kp K>;
-        };
-
-        combo_semi_colon {
-            timeout-ms = <60>;
-            key-positions = <17 18>;
-            bindings = <&kp SEMICOLON>;
-        };
-
-        combo_left_bracket {
-            timeout-ms = <60>;
-            key-positions = <1 11>;
-            bindings = <&kp LEFT_BRACKET>;
-        };
-
-        combo_left_brace {
-            timeout-ms = <60>;
-            key-positions = <2 12>;
-            bindings = <&kp LEFT_BRACE>;
-        };
-
-        combo_left_paren {
-            timeout-ms = <60>;
-            key-positions = <3 13>;
-            bindings = <&kp LEFT_PARENTHESIS>;
-        };
-
-        combo_right_paren {
-            timeout-ms = <60>;
-            key-positions = <6 16>;
-            bindings = <&kp RIGHT_PARENTHESIS>;
-        };
-
-        combo_right_brace {
-            timeout-ms = <60>;
-            key-positions = <7 17>;
-            bindings = <&kp RIGHT_BRACE>;
-        };
-
-        combo_right_bracket {
-            timeout-ms = <60>;
-            key-positions = <8 18>;
-            bindings = <&kp RIGHT_BRACKET>;
-        };
-
-        combo_left_caps_lock {
-            timeout-ms = <60>;
-            key-positions = <1 3>;
-            bindings = <&kp CAPSLOCK>;
-        };
-
-        combo_left_caps_word {
-            timeout-ms = <60>;
-            key-positions = <11 13>;
-            bindings = <&caps_word>;
-        };
-
-        combo_right_caps_lock {
-            timeout-ms = <60>;
-            key-positions = <6 8>;
-            bindings = <&kp CAPSLOCK>;
-        };
-
-        combo_right_caps_word {
-            timeout-ms = <60>;
-            key-positions = <16 18>;
-            bindings = <&caps_word>;
-        };
-    };
-
     keymap {
         compatible = "zmk,keymap";
 
         default_layer {
             display-name = "COLEMAK";
-            bindings = <
-                &kp Q         &kp W         &lt FUN F     &lt NUM P     &kp B
-                &kp J         &lt SYM L     &kp U         &kp Y         &kp F12
-                &mt LCTL A    &mt LSHFT R   &mt LALT S    &mt LGUI T    &kp G
-                &kp M         &mt RGUI N    &mt RALT E    &mt RSHFT I   &mt RCTL O
-                &lt BLT Z     &kp X         &kp C         &kp D         &kp V
-                &kp K         &kp H         &kp CMMA      &kp DOT       &kp FSLH
-                                            &none         &kp MEH       &mt LSHFT TAB
-                                            &lt NAV SPC   &key_repeat   &tog SHV
-            >;
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &kp Q,          &kp W,          &lt FUN F,      &lt NUM P,      &kp B,
+                &mt LCTL A,     &mt LSHFT R,    &mt LALT S,     &mt LGUI T,     &kp G,
+                &lt BLT Z,      &kp X,          &kp C,          &kp D,          &kp V,
+                                                &none,          &kp MEH,        &mt LSHFT TAB,
+                // right-hand side
+                &kp J,          &lt SYM L,      &kp U,          &kp Y,          &kp F12,
+                &kp M,          &mt RGUI N,     &mt RALT E,     &mt RSHFT I,    &mt RCTL O,
+                &kp K,          &kp H,          &kp COMMA,      &kp DOT,        &kp FSLH,
+                &lt NAV SPC,    &key_repeat,    &tog SHV
+            );
         };
 
+        // See https://www.shavian.info/shaw_jafl_keyboard_layout/
         shaw_jafl_layer {
-            bindings = <
-                &uc AGE_OUT
-                &uc EGG_OR
-                &lt_eat FUN 0
-                &lt_mime NUM 0
-                &uc KICK_GAG
-
-                &uc PEEP_RING_POINT
-                &lt_tot SYM 0
-                &uc DEAD_JUDGE
-                &uc FEE_EN_DASH
-                &trans
-
-                &mt_on LCTL 0
-                &mt_ash LSHFT 0
-                &mt_ado LALT 0
-                &mt_if LGUI 0
-                &uc UP_WOOL
-
-                &uc LOLL_MIDDLE_DOT
-                &mt_roar RGUI 0
-                &mt_so RALT 0
-                &mt_nun RSHFT 0
-                &mt_woe RCTL 0
-
-                &uc ICE_OIL
-                &uc OAK_VAR_SEL_1
-                &uc THEY_THIGH
-                &uc ZOO_MEASURE
-                &uc HA_HA_LEFT_QUOT
-
-                &uc VOW_RIGHT_QUOT
-                &uc BIB_EM_DASH
-                &trans
-                &trans
-                &trans
-
-                &trans &trans &trans
-                &trans &trans &trans
-            >;
+            display-name = "SHAVIAN";
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &uc AGE,        &uc EGG,        UL(FUN, EAT),   UL(NUM, MIME),  &uc KICK,
+                UM(LCTL, ON),   UM(LSHFT, ASH), UM(LALT, ADO),  UM(LGUI, IF),   &uc UP_,
+                &uc ICE,        &uc OAK,        &uc THEY,       &uc ZOO,        &uc HA_HA,
+                                                &trans,         &trans,         &trans,
+                // right-hand side
+                &uc PEEP,       UL(SYM, TOT),   &uc DEAD,       &uc FEE,        &trans,
+                &uc LOLL,       UM(RGUI, ROAR), UM(RALT, SO),   UM(RSHFT, NUN), UM(RCTL, WOE),
+                &uc VOW,        &uc BIB,        &trans,         &trans,         &trans,
+                &trans,         &trans,         &trans
+            );
         };
 
         number_layer {
             display-name = "NUMBER";
-            bindings = <
-                &none         &none         &none         &none         &none
-                &uc EUR       &kp NUM_4     &kp NUM_5     &kp NUM_6     &kp SCLN
-                &kp LCTL      &kp LSHFT     &kp LGUI      &kp LALT      &none
-                &uc GBP       &kp NUM_1     &kp NUM_2     &kp NUM_3     &kp BSLH
-                &none         &none         &none         &none         &none
-                &none         &kp NUM_7     &kp NUM_8     &grnine       &kp PIPE
-                                            &trans        &trans        &kp LSHFT
-                                            &lzt NAV      &trans        &trans
-            >;
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &none,          &none,          &none,          &none,          &none,
+                &kp LCTL,       &kp LSHFT,      &kp LGUI,       &kp LALT,       &none,
+                &none,          &none,          &none,          &none,          &none,
+                                                &trans,         &trans,         &kp LSHFT,
+                // right-hand-side
+                &uc EUR,        &kp NUM_4,      &kp NUM_5,      &kp NUM_6,      &kp SCLN,
+                &uc GBP,        &kp NUM_1,      &kp NUM_2,      &kp NUM_3,      &kp BSLH,
+                &none,          &kp NUM_7,      &kp NUM_8,      &grnine,        &kp PIPE,
+                &lzt NAV,       &trans,         &trans
+            );
         };
 
         function_layer {
             display-name = "FUNCTION";
-            bindings = <
-                &none         &none         &trans        &none         &bootloader
-                &none         &kp F4        &kp F5        &kp F6        &none
-                &none         &none         &none         &none         &none
-                &kp F11       &kp F1        &kp F2        &kp F3        &kp F12
-                &none         &none         &none         &none         &none
-                &none         &kp F7        &kp F8        &kp F9        &none
-                                            &trans        &trans        &kp LSHFT
-                                            &lt NAV F10   &trans        &trans
-            >;
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &none,          &none,          &trans,         &none,          &bootloader,
+                &none,          &none,          &none,          &none,          &none,
+                &none,          &none,          &none,          &none,          &none,
+                                                &trans,         &trans,         &kp LSHFT,
+                // right-hand side
+                &none,          &kp F4,         &kp F5,         &kp F6,         &none,
+                &kp F11,        &kp F1,         &kp F2,         &kp F3,         &kp F12,
+                &none,          &kp F7,         &kp F8,         &kp F9,         &none,
+                &lt NAV F10,    &trans,         &trans
+            );
         };
 
         symbols_layer {
             display-name = "SYMBOL";
-            bindings = <
-                &none         &kp PLUS      &kp UNDER     &kp DQT       &none
-                &none         &trans        &none         &bootloader   &none
-                &kp COLON     &kp EQUAL     &kp MINUS     &kp SQT       &none
-                &none         &none         &none         &none         &none
-                &none         &none         &none         &kp CLIPB     &none
-                &none         &none         &none         &none         &none
-                                            &trans        &trans        &kp LSHFT
-                                            &trans        &trans        &trans
-            >;
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &none,          &kp PLUS,       &kp UNDER,      &kp DQT,        &none,
+                &kp COLON,      &kp EQUAL,      &kp MINUS,      &kp SQT,        &none,
+                &none,          &none,          &none,          &kp CLIPB,      &none,
+                                                &trans,         &trans,         &kp LSHFT,
+                // right-hand side
+                &none,          &trans,         &none,          &bootloader,    &none,
+                &none,          &none,          &none,          &none,          &none,
+                &none,          &none,          &none,          &none,          &none,
+                &trans,         &trans,         &trans
+            );
         };
 
         nav_layer {
             display-name = "NAV";
-            bindings = <
-                &none         &kp PREVTAB   &kp NEXTTAB   &kp REDO      &none
-                &none         &key_repeat   &kp DEL       &kp BSPC      &none
-                &sk LCTL      &sk LSHFT     &sk LALT      &sk LGUI      &kp ESC
-                &kp LEFT      &kp DOWN      &kp UP        &kp RIGHT     &kp ENTER
-                &kp UNDO      &kp CUT       &kp COPY      &kp PASTE     &none
-                &kp HOME      &kp PG_DN     &kp PG_UP     &kp END       &kp INS
-                                            &trans        &trans        &trans
-                                            &trans        &trans        &trans
-            >;
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &none,          &kp PREVTAB,    &kp NEXTTAB,    &kp REDO,       &none,
+                &sk LCTL,       &sk LSHFT,      &sk LALT,       &sk LGUI,       &kp ESC,
+                &kp UNDO,       &kp CUT,        &kp COPY,       &kp PASTE,      &none,
+                                                &trans,         &trans,         &trans,
+                // right-hand side
+                &none,          &key_repeat,    &kp DEL,        &kp BSPC,       &none,
+                &kp LEFT,       &kp DOWN,       &kp UP,         &kp RIGHT,      &kp ENTER,
+                &kp HOME,       &kp PG_DN,      &kp PG_UP,      &kp END,        &kp INS,
+                &trans,         &trans,         &trans
+            );
         };
 
         bluetooth_layer {
             display-name = "BLE";
-            bindings = <
-                &none         &none         &none         &none         &none
-                &none         &none         &none         &none         &bt BT_CLR
-                &none         &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &none
-                &none         &none         &none         &none         &none
-                &trans        &none         &none         &none         &none
-                &none         &none         &none         &none         &none
-                                            &none         &none         &none
-                                            &none         &none         &none
-            >;
+            bindings = LAYER_BINDINGS(
+                // left-hand side
+                &bt BT_CLR,     &none,          &none,          &none,          &none,
+                &none,          &bt BT_SEL 0,   &bt BT_SEL 1,   &bt BT_SEL 2,   &none,
+                &trans,         &none,          &none,          &none,          &none,
+                                                &none,          &none,          &none,
+                // right-hand side
+                &none,          &none,          &none,          &none,          &none,
+                &none,          &none,          &none,          &none,          &none,
+                &none,          &none,          &none,          &none,          &none,
+                &none,          &none,          &none
+            );
         };
     };
 };
