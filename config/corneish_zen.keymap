@@ -12,6 +12,7 @@
 #include <dt-bindings/zmk/bt.h>
 #include <zmk-unicode/keys-extra.h>
 
+
 // layers
 #define DEF 0
 #define SHV 1
@@ -21,7 +22,8 @@
 #define NAV 5
 #define BLT 6
 
-// keys
+
+// keycodes
 #undef UNDO
 #undef CUT
 #undef COPY
@@ -39,7 +41,7 @@
 #define CLIPB   LS(LG(V))
 
 
-// Layer taps with &uc for the tap.
+// layer taps using &uc for the tap
 #define DEFINE_LAYER_TAP(name, codepoint, shifted_codepoint) /{\
     macros {\
         ZMK_MACRO(m_##name, bindings = <&uc codepoint shifted_codepoint>;)\
@@ -58,7 +60,8 @@
 #define UL(layer, name) &lt_##name layer 0
 
 
-// Mod taps with &uc for the tap and &lh for the hold (also deactivates a layer)
+// mod taps using &uc for the tap and &lh for the hold
+// (&lh deactivates a layer in addition to holding a key)
 #define DEFINE_MOD_TAP(name, codepoint, shifted_codepoint) /{\
     macros {\
         ZMK_MACRO(m_##name, bindings = <&uc codepoint shifted_codepoint>;)\
@@ -74,12 +77,12 @@
     };\
 };
 
-&lh { layer = <SHV>; }; // Specifies the layer that is deactivated during the hold
+&lh { layer = <SHV>; }; // specifies the layer that is deactivated
 
 #define UM(modifier, name) &mt_##name modifier 0
 
 
-// Convenience macro for defining a combo.
+// convenience macro for combo definitions
 #define DEFINE_COMBO(name, positions_, behavior) /{\
     combos {\
         compatible = "zmk,combos";\
@@ -91,10 +94,8 @@
     };\
 };
 
-#define DEFINE_KP_COMBO(name, positions_) DEFINE_COMBO(name, positions_, &kp name)
 
-
-// Convenience macro to make readable layer bindings less wide.
+// convenience macro allowing the sides to be stacked in layer bindings
 #define LAYER_BINDINGS( \
     L00, L01, L02, L03, L04, \
     L10, L11, L12, L13, L14, \
@@ -103,14 +104,33 @@
     R05, R06, R07, R08, R09, \
     R15, R16, R17, R18, R19, \
     R25, R26, R27, R28, R29, \
-              R33, R34, R35 \
+    R33, R34, R35 \
 ) <L00 L01 L02 L03 L04 R05 R06 R07 R08 R09 \
    L10 L11 L12 L13 L14 R15 R16 R17 R18 R19 \
    L20 L21 L22 L23 L24 R25 R26 R27 R28 R29 \
            L30 L31 L32 R33 R34 R35>
 
+// ↑↑ handy map illustrating the positions used in combo definitions ↑↑
 
-// 𐑖𐑱𐑝𐑾𐑯 𐑒𐑴𐑛 𐑐𐑶𐑯𐑑𐑕, 𐑼𐑱𐑯𐑡𐑛 𐑓 𐑿𐑕 𐑦𐑯 𐑞 ·𐑖𐑷 ⸰𐑡𐑩𐑓𐑤 𐑤𐑱𐑬𐑑.
+
+// combos
+DEFINE_COMBO(Q,     <11 12>, &kp Q)
+DEFINE_COMBO(V,     <12 13>, &kp V)
+DEFINE_COMBO(K,     <16 17>, &kp K)
+DEFINE_COMBO(SEMI,  <17 18>, &kp SEMICOLON)
+DEFINE_COMBO(LBKT,  <1 11>,  &kp LEFT_BRACKET)
+DEFINE_COMBO(LBRC,  <2 12>,  &kp LEFT_BRACE)
+DEFINE_COMBO(LPRN,  <3 13>,  &kp LEFT_PARENTHESIS)
+DEFINE_COMBO(RPRN,  <6 16>,  &kp RIGHT_PARENTHESIS)
+DEFINE_COMBO(RBRC,  <7 17>,  &kp RIGHT_BRACE)
+DEFINE_COMBO(RBKT,  <8 18>,  &kp RIGHT_BRACKET)
+DEFINE_COMBO(LCAPS, <1 3>,   &kp CAPSLOCK)
+DEFINE_COMBO(LCAPW, <11 13>, &caps_word)
+DEFINE_COMBO(RCAPS, <6 8>,   &kp CAPSLOCK)
+DEFINE_COMBO(RCAPW, <16 18>, &caps_word)
+
+
+// 𐑖𐑱𐑝𐑾𐑯 𐑒𐑴𐑛 𐑐𐑶𐑯𐑑𐑕, 𐑼𐑱𐑯𐑡𐑛 𐑓 𐑿𐑕 𐑦𐑯 𐑞 ·𐑖𐑷 ⸰𐑡𐑩𐑓𐑤 𐑤𐑱𐑬𐑑
 #define AGE            0x10471  0x1046C     // 𐑱 / 𐑬
 #define EGG            0x10467  0x10479     // 𐑧 / 𐑹
 DEFINE_LAYER_TAP(EAT,  0x10470, 0x10478)    // 𐑰 / 𐑸
@@ -138,22 +158,8 @@ DEFINE_MOD_TAP(WOE,    0x10462, 0x10458)    // 𐑢 / 𐑘
 #define VOW            0x1045D  0x203A      // 𐑝 / ›
 #define BIB            0x1045A  0x2014      // 𐑚 / —
 
-// Combos
-DEFINE_COMBO(Q,     <11 12>, &kp Q)
-DEFINE_COMBO(V,     <12 13>, &kp V)
-DEFINE_COMBO(K,     <16 17>, &kp K)
-DEFINE_COMBO(SEMI,  <17 18>, &kp SEMICOLON)
-DEFINE_COMBO(LBKT,  <1 11>,  &kp LEFT_BRACKET)
-DEFINE_COMBO(LBRC,  <2 12>,  &kp LEFT_BRACE)
-DEFINE_COMBO(LPRN,  <3 13>,  &kp LEFT_PARENTHESIS)
-DEFINE_COMBO(RPRN,  <6 16>,  &kp RIGHT_PARENTHESIS)
-DEFINE_COMBO(RBRC,  <7 17>,  &kp RIGHT_BRACE)
-DEFINE_COMBO(RBKT,  <8 18>,  &kp RIGHT_BRACKET)
-DEFINE_COMBO(LCAPS, <1 3>,   &kp CAPSLOCK)
-DEFINE_COMBO(LCAPW, <11 13>, &caps_word)
-DEFINE_COMBO(RCAPS, <6 8>,   &kp CAPSLOCK)
-DEFINE_COMBO(RCAPW, <16 18>, &caps_word)
 
+// behaviour options
 &mt {
     flavor = "tap-preferred";
     tapping-term-ms = <200>;
@@ -168,11 +174,9 @@ DEFINE_COMBO(RCAPW, <16 18>, &caps_word)
     minimum-length = <4>;
 };
 
-/ {
-    chosen {
-        zmk,physical-layout = &foostan_corne_5col_layout;
-    };
 
+// additional behaviours
+/{
     behaviors {
         tdzero: tilde_zero {
             compatible = "zmk,behavior-mod-morph";
@@ -195,6 +199,14 @@ DEFINE_COMBO(RCAPW, <16 18>, &caps_word)
             tapping-term-ms = <200>;
             bindings = <&mo>, <&tdzero>;
         };
+    };
+};
+
+
+// the keymap itself
+/ {
+    chosen {
+        zmk,physical-layout = &foostan_corne_5col_layout;
     };
 
     keymap {
@@ -242,7 +254,7 @@ DEFINE_COMBO(RCAPW, <16 18>, &caps_word)
                 &none,          &none,          &none,          &none,          &none,
                                                 &trans,         &trans,         &kp LSHFT,
                 // right-hand-side
-                &uc EUR,        &kp NUM_4,      &kp NUM_5,      &kp NUM_6,      &kp SCLN,
+                &uc EUR,        &kp NUM_4,      &kp NUM_5,      &kp NUM_6,      &none,
                 &uc GBP,        &kp NUM_1,      &kp NUM_2,      &kp NUM_3,      &kp BSLH,
                 &none,          &kp NUM_7,      &kp NUM_8,      &grnine,        &kp PIPE,
                 &lzt NAV,       &trans,         &trans
