@@ -164,7 +164,7 @@ DEFINE_LAYER_TAP_UC(EAT,  0x10470, 0x10478)    // 𐑰 / 𐑸
 DEFINE_LAYER_TAP_UC(MIME, 0x10465, 0x1047F)    // 𐑥 / 𐑿
 #define KICK              0x10452  0x1045C     // 𐑒 / 𐑜
 #define PEEP              0x10450  0x2E30      // 𐑐 / ⸰
-DEFINE_LAYER_TAP(TOT,     0x10451, 0x10457)    // 𐑑 / 𐑗
+DEFINE_LAYER_TAP_UC(TOT,  0x10451, 0x10457)    // 𐑑 / 𐑗
 #define DEAD              0x1045B  0x10461     // 𐑛 / 𐑡
 #define FEE               0x10453  0x2013      // 𐑓 / –
 DEFINE_MOD_TAP_UCL(ON,    0x1046A, 0x10477)    // 𐑪 / 𐑷
